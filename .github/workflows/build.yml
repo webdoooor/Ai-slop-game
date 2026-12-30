@@ -1,16 +1,15 @@
-
 name: Build PSP EBOOT
 on: [push, workflow_dispatch]
 jobs:
   build:
     runs-on: ubuntu-latest
-    container: ghcr.io/pspdev/pspdev-docker:latest
     steps:
       - uses: actions/checkout@v4
-      - run: |
-          cd "$GITHUB_WORKSPACE"
+      - name: Generate Makefile
+        run: |
           printf 'TARGET = WarRobots3D_v3\nOBJS = main.o\nCFLAGS = -O2 -G0 -Wall\nLIBS = -lpspgum -lpspgu -lm\nEXTRA_TARGETS = EBOOT.PBP\nPSP_EBOOT_TITLE = War Robots 3D v3\nPSPSDK = $(shell psp-config --pspsdk-path)\ninclude $(PSPSDK)/lib/build.mak\n' > Makefile
-          make
+      - name: Compile EBOOT.PBP
+        run: docker run --rm -v "$PWD:/build" -w /build pspdev/pspdev:latest make
       - uses: actions/upload-artifact@v4
         with:
           name: WarRobots3D-v3
